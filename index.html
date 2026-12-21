@@ -16,6 +16,7 @@
       overflow: hidden;
     }
     .deck {
+      position: relative;
       width: 100%;
       height: 100vh;
       height: 100dvh;
@@ -456,6 +457,48 @@
       .index-list::-webkit-scrollbar { display: none; }
     }
 
+    /* Em retrato, o deck vira uma leitura vertical: cada arte ocupa a largura toda. */
+    @media (max-width: 1024px) and (orientation: portrait) {
+      .deck { scroll-snap-type: none; }
+      .slide {
+        height: auto;
+        min-height: 0;
+        scroll-snap-align: none;
+        scroll-snap-stop: normal;
+        padding-bottom: 8px;
+      }
+      .slide:first-child { padding-top: calc(80px + env(safe-area-inset-top)); }
+      .slide:last-child { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+      .frame {
+        width: 100vw;
+        height: auto;
+        max-height: none;
+        will-change: auto;
+      }
+      .frame img { will-change: auto; }
+      .index-nav {
+        top: max(clamp(16px, 2.4vh, 30px), env(safe-area-inset-top));
+      }
+      .menu-toggle,
+      .index-list {
+        width: min(208px, calc(100vw - 32px));
+      }
+      .index-list { min-width: 0; }
+      .menu-toggle { height: 44px; }
+      .to-start {
+        top: auto;
+        right: 12px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        transform: translateY(0) translateX(10px);
+      }
+      .to-start.is-visible { transform: translateY(0) translateX(0); }
+      .to-start-label { display: none; }
+    }
+
+    @media (max-width: 300px) {
+      .menu-toggle-status { display: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .frame img { transition: none; }
       .index-item,
@@ -483,6 +526,7 @@
       const VERSION = "2026-11-25";
       const imageUrl = (filename) => `${assetUrl(filename)}?v=${VERSION}`;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const feedView = window.matchMedia("(max-width: 1024px) and (orientation: portrait)");
 
       // Ordem de exibição:
       // 1..5, 9,10,11,38, 6..8, 36, 12..25, 37, 26..35
@@ -753,7 +797,9 @@
             clearTimeout(contactSettleTimer);
             panel.classList.remove("is-settled");
           }
-          button.addEventListener("mouseenter", openContactPanel);
+          button.addEventListener("mouseenter", () => {
+            if (canHover.matches) openContactPanel();
+          });
           button.addEventListener("click", () => {
             if (panel.hidden) openContactPanel();
             else closeContactPanel();
@@ -802,7 +848,7 @@
           const frame = section.firstElementChild;
           if (!frame) return;
 
-          if (reducedMotion.matches) {
+          if (reducedMotion.matches || feedView.matches) {
             frame.style.transform = "";
             frame.style.opacity = "";
             frame.style.filter = "";
@@ -840,10 +886,25 @@
       }
 
       deck.addEventListener("scroll", requestScrollEffect, { passive: true });
-      window.addEventListener("resize", requestScrollEffect);
+      window.addEventListener("resize", () => {
+        requestScrollEffect();
+        syncStatus();
+      });
       reducedMotion.addEventListener?.("change", requestScrollEffect);
+      feedView.addEventListener?.("change", () => {
+        requestScrollEffect();
+        syncStatus();
+      });
 
       function currentIndex() {
+        if (feedView.matches) {
+          const anchor = deck.scrollTop + deck.clientHeight * 0.25;
+          let index = 0;
+          sections.forEach((section, i) => {
+            if (section.offsetTop <= anchor) index = i;
+          });
+          return index;
+        }
         return Math.max(0, Math.min(total - 1, Math.round(deck.scrollTop / deck.clientHeight)));
       }
 
@@ -933,7 +994,7 @@
         const target = Math.max(0, Math.min(total - 1, index));
         sections[target].scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          block: "center"
+          block: feedView.matches ? "start" : "center"
         });
       }
 
