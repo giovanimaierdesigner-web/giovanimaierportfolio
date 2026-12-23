@@ -547,6 +547,7 @@
 
       // Sessões 15 e 38 estão em .webp; as demais são .png.
       const customFiles = new Map([[15, "sessão 15.webp"], [38, "sessão 38.webp"]]);
+      // Regra dos vídeos: loop automático, sem controles e sem áudio.
       const videoSlides = new Map([
         ["video05", { file: "show case 05.mp4", label: "Show case 05" }],
         ["videoNoble", { file: "video noble.mp4", label: "Noble" }],
@@ -557,7 +558,7 @@
         entries.forEach((entry) => {
           const video = entry.target.querySelector("video");
           if (!video) return;
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.6 && !reducedMotion.matches) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
             video.play().catch(() => {});
           } else {
             video.pause();
@@ -580,10 +581,15 @@
           section.setAttribute("aria-label", `Slide ${index + 1} de ${total}: ${videoInfo.label}`);
           const video = document.createElement("video");
           video.src = imageUrl(videoInfo.file);
-          video.controls = true;
+          video.controls = false;
+          video.loop = true;
           video.playsInline = true;
           video.muted = true;
+          video.defaultMuted = true;
+          video.volume = 0;
           video.preload = "metadata";
+          video.setAttribute("loop", "");
+          video.setAttribute("muted", "");
           video.setAttribute("aria-label", videoInfo.label);
           frame.append(video);
           section.append(frame);
