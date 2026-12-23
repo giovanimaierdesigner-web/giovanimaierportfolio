@@ -529,21 +529,23 @@
       const feedView = window.matchMedia("(max-width: 1024px) and (orientation: portrait)");
 
       // Ordem de exibição:
-      // 1..5, vídeo Noble, 9,10,11,38, 6, 7, vídeo auop, 36, 12..25, 37, 26..35
+      // 1..5, vídeo Noble, 9,10,11,38, 6, 7, vídeo auop, 36, 12, 14, vídeo Castro, 15..17, vídeo Over, 19, 20, 22..25, 37, 26..35
       const sequence = [];
       for (let i = 1; i <= 5; i++) sequence.push(i);
       sequence.push("videoNoble");
       sequence.push(9, 10, 11, 38);
       sequence.push(6, 7, "videoAuop");
       sequence.push(36);
-      for (let i = 12; i <= 25; i++) sequence.push(i);
+      sequence.push(12, 14, "videoCastro");
+      sequence.push(15, 16, 17, "videoOver", 19, 20);
+      for (let i = 22; i <= 25; i++) sequence.push(i);
       sequence.push(37);
       for (let i = 26; i <= 35; i++) sequence.push(i);
 
       const total = sequence.length;
 
-      // Sessões com o canto esquerdo claro: o menu troca para texto escuro.
-      const darkTextSessions = new Set([7, 8, 13, 18, 29, 36]);
+      // Sessões e vídeos com o canto esquerdo claro: o menu troca para texto escuro.
+      const darkTextSessions = new Set([7, 8, 13, 18, 29, 36, "videoAuop", "videoCastro", "videoOver"]);
 
       // Sessões 15 e 38 estão em .webp; as demais são .png.
       const customFiles = new Map([[15, "sessão 15.webp"], [38, "sessão 38.webp"]]);
@@ -551,7 +553,9 @@
       const videoSlides = new Map([
         ["video05", { file: "show case 05.mp4", label: "Show case 05" }],
         ["videoNoble", { file: "video noble.mp4", label: "Noble" }],
-        ["videoAuop", { file: "video auop.mp4", label: "auop" }]
+        ["videoAuop", { file: "video auop.mp4", label: "auop" }],
+        ["videoCastro", { file: "video castro.mp4", label: "Castro" }],
+        ["videoOver", { file: "video over.mp4", label: "Over" }]
       ]);
 
       const videoObserver = new IntersectionObserver((entries) => {
